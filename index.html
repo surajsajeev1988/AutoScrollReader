@@ -751,8 +751,6 @@
   .ap-switch { display: flex; align-items: center; gap: 14px; margin: 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
   .ap-switch span { flex: 1; display: grid; gap: 3px; }
   .ap-switch b { font: 600 15px var(--sans); color: var(--ink); }
-  .ap-voice { margin-top: 8px; }
-  #app .ap-voice select { flex: none; max-width: 44%; text-overflow: ellipsis; }
   /* The sentence being read aloud. A highlight paints over the text without
      touching how the lines are laid out. */
   ::highlight(speak) { background-color: color-mix(in srgb, var(--accent) 34%, transparent); }
@@ -943,8 +941,6 @@
         </details>
         <div class="sheet-sub">Reading</div>
         <label class="ap-switch"><span><b>Slow down for dense passages</b><i>Eases off through long, packed paragraphs and picks up again after.</i></span><input type="checkbox" id="autoSlow"></label>
-        <label class="ap-switch ap-voice"><span><b>Read-aloud voice</b><i>The phone's own voices. Downloaded “Enhanced” or “Premium” ones sound best.</i></span>
-          <select id="voiceSel" aria-label="Read-aloud voice"><option value="">Automatic</option></select></label>
         <div class="sheet-sub">Font</div>
         <div class="face-grid" id="faceGrid">
         </div>
@@ -2196,53 +2192,37 @@
     };
     next();
   }
-  function englishVoices() {
-    const vs = (synth && synth.getVoices && synth.getVoices()) || [];
-    const lang = (document.documentElement.lang || 'en').slice(0, 2);
-    return vs.filter((v) => v.lang && v.lang.toLowerCase().startsWith(lang));
-  }
-  /* Voices that live on the phone work on a plane; "network" voices need
-     the internet. The best-sounding offline voice wins unless you chose one. */
-  const GOOD = /enhanced|premium|natural|neural|siri/i;
-  const offlineVoice = (v) => v.localService !== false && !/network/i.test(v.name + v.voiceURI);
-  function voiceScore(v) {
-    return (offlineVoice(v) ? 4 : 0) + (GOOD.test(v.name) ? 2 : 0) + (v.default ? 1 : 0)
-      + (/en[-_](GB|US|IN|AU)/i.test(v.lang) ? 0.5 : 0);
-  }
+  const offlineVoice = (v) => v.localService !== false && !/network/i.test((v.name || '') + (v.voiceURI || ''));
+  /* One voice: the best American female voice the phone has. The list runs
+     from best to fallback. iPhone: Ava, Zoe, Allison, Samantha (the Premium
+     or Enhanced download beats the built-in one). Android: Google's US
+     English female voices go by codes. Chrome on a computer: Google US English. */
+  const US_FEMALE = [
+    /^ava\b.*premium/i, /^zoe\b.*premium/i, /^ava\b.*enhanced/i, /^zoe\b.*enhanced/i,
+    /^allison\b.*enhanced/i, /^samantha\b.*enhanced/i, /^susan\b.*enhanced/i,
+    /^ava\b/i, /^samantha\b/i, /^allison\b/i, /^zoe\b/i, /^susan\b/i, /^nicky\b/i,
+    /en-us-x-(sfg|tpf|iob|iog|tpc)/i,
+    /google us english/i, /\b(aria|jenny|michelle|ana)\b.*natural/i, /\b(aria|jenny|zira)\b/i,
+  ];
+  let chosen = null;
   function pickVoice() {
-    const vs = englishVoices();
-    if (settings.voice) {
-      const v = vs.find((x) => x.voiceURI === settings.voice);
-      if (v && (navigator.onLine || offlineVoice(v))) return v;   // your choice, unless it needs internet and there is none
+    if (chosen) return chosen;
+    const all = (synth && synth.getVoices && synth.getVoices()) || [];
+    const us = all.filter((v) => /^en[-_]us/i.test(v.lang || '') || /en-us/i.test(v.voiceURI || ''));
+    // Voices stored on the phone first, so reading never stops when the
+    // signal drops; ones that need internet only if no stored one fits.
+    const pools = [us.filter(offlineVoice)].concat(navigator.onLine ? [us] : []);
+    for (const pool of pools) for (const re of US_FEMALE) {
+      const v = pool.find((x) => re.test(x.name) || re.test(x.voiceURI || ''));
+      if (v) return (chosen = v);
     }
-    return vs.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
-  }
-  function fillVoices() {
-    const sel = $('voiceSel'); if (!sel) return;
-    const vs = englishVoices().slice().sort((a, b) => (voiceScore(b) - voiceScore(a)) || a.name.localeCompare(b.name));
-    sel.length = 1;
-    for (const v of vs) {
-      const o = document.createElement('option');
-      o.value = v.voiceURI;
-      o.textContent = v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim() + ' · ' + v.lang.replace('_', '-') + (offlineVoice(v) ? '' : ' · needs internet');
-      sel.appendChild(o);
-    }
-    sel.value = vs.some((v) => v.voiceURI === settings.voice) ? settings.voice : '';
+    return us.find(offlineVoice) || (navigator.onLine && us[0]) || all.find((v) => /^en/i.test(v.lang || '')) || null;
   }
   if (synth) {
-    fillVoices();
-    try { synth.addEventListener('voiceschanged', fillVoices); } catch (_) { synth.onvoiceschanged = fillVoices; }
+    try { synth.addEventListener('voiceschanged', () => { chosen = null; }); } catch (_) { synth.onvoiceschanged = () => { chosen = null; }; }
+    window.addEventListener('online', () => { chosen = null; });
+    window.addEventListener('offline', () => { chosen = null; });
   }
-  $('voiceSel').addEventListener('change', () => {
-    settings.voice = $('voiceSel').value || ''; saveSettings();
-    if (!synth || speaking) return;
-    try {
-      synth.cancel();
-      const u = new SpeechSynthesisUtterance('This is how I will sound reading your book.');
-      const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
-      u.rate = voiceRate(); synth.speak(u);
-    } catch (_) {}
-  });
   function stopSpeak() {
     if (!speaking) return;
     speaking = false;
@@ -2920,7 +2900,7 @@
      Code.gs through its web address with a private key, set once by opening
      the setup link (…#key=…&api=…). With no key, or no internet, it is a
      purely local reader. */
-  const BUILD = '4 Dec · 2';   // shown at the foot of the library; also how the page notices an update
+  const BUILD = '4 Dec · 3';   // shown at the foot of the library; also how the page notices an update
   const IN_GAS = !!(window.google && google.script && google.script.run);
   const API_STORE = 'autoscroll-reader/api';
   const api = (() => {
@@ -3510,7 +3490,7 @@
   $('viewBtn').addEventListener('click', () => { settings.tiles = !settings.tiles; saveSettings(); renderLibrary(); });
   fsBtn.addEventListener('click', toggleFullscreen);
   $('tocClose').addEventListener('click', () => closeSheet(tocSheet));
-  $('themeBtn').addEventListener('click', () => { fillVoices(); openSheet(themeSheet); });
+  $('themeBtn').addEventListener('click', () => openSheet(themeSheet));
   $('themeBtn2').addEventListener('click', () => openSheet(themeSheet));
   $('themeClose').addEventListener('click', () => closeSheet(themeSheet));
   $('removeCancel').addEventListener('click', () => { removing = null; closeSheet(removeSheet); });
