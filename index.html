@@ -507,7 +507,7 @@
   /* Two buttons sit left of play and three right of it. The left two are
      half as wide again (and the row starts one gap in), so both sides take
      exactly equal room and play is centred. */
-  #app #bar .row.controls { display: grid; grid-template-columns: 2fr 2fr 3fr 2fr 2fr; gap: 8px; }
+  #app #bar .row.controls { display: grid; grid-template-columns: 3fr 3fr 4fr 2fr 2fr 2fr; gap: 8px; padding-left: 8px; }
   #app #bar .row.controls > button { width: 100%; }
   /* No boxes: just the icons. Each button is still a full-size tap target.
      Play/pause carries its colour in the icon itself (red paused, green
@@ -746,6 +746,11 @@
   .ap-switch { display: flex; align-items: center; gap: 14px; margin: 0 16px; padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; cursor: pointer; }
   .ap-switch span { flex: 1; display: grid; gap: 3px; }
   .ap-switch b { font: 600 15px var(--sans); color: var(--ink); }
+  .ap-voice { margin-top: 8px; }
+  #app .ap-voice select { flex: none; max-width: 44%; text-overflow: ellipsis; }
+  /* The sentence being read aloud. A highlight paints over the text without
+     touching how the lines are laid out. */
+  ::highlight(speak) { background-color: color-mix(in srgb, var(--accent) 34%, transparent); }
   .ap-switch i { font: 400 13px/1.4 var(--sans); color: var(--muted); font-style: normal; }
   .ap-switch input { width: 22px; height: 22px; accent-color: var(--accent); flex: none; }
   /* "Where was I": a shade over the lines already read, with a mark at the place. */
@@ -884,10 +889,9 @@
           <button class="btn back-btn" id="libBtn" aria-label="Back to library" title="Back to library">‹</button>
           <button class="btn" id="tocBtn" aria-label="Contents" title="Contents">≡</button>
           <button class="btn primary" id="playBtn" title="Play or pause">▶ Play</button>
+          <button class="btn fs-icon" id="ttsBtn" aria-label="Read aloud" title="Read aloud">🔊</button>
           <button class="btn" id="themeBtn" aria-label="Appearance: colours and font" title="Appearance">◐</button>
           <button class="btn fs-icon" id="fsBtn2" aria-label="Full screen" title="Full screen">⛶</button>
-          <!-- Read aloud is switched off; its button stays, unseen, for the code that refers to it. -->
-          <button class="btn fs-icon" id="ttsBtn" style="display:none" aria-label="Read aloud" title="Read aloud">🔊</button>
           <button class="btn" id="backBtn" style="display:none" aria-label="Back three lines" title="Back three lines">↑</button>
           <button class="btn" id="fwdBtn" style="display:none" aria-label="Forward three lines" title="Forward three lines">↓</button>
         </div>
@@ -934,6 +938,8 @@
         </details>
         <div class="sheet-sub">Reading</div>
         <label class="ap-switch"><span><b>Slow down for dense passages</b><i>Eases off through long, packed paragraphs and picks up again after.</i></span><input type="checkbox" id="autoSlow"></label>
+        <label class="ap-switch ap-voice"><span><b>Read-aloud voice</b><i>The phone's own voices. Downloaded “Enhanced” or “Premium” ones sound best.</i></span>
+          <select id="voiceSel" aria-label="Read-aloud voice"><option value="">Automatic</option></select></label>
         <div class="sheet-sub">Font</div>
         <div class="face-grid" id="faceGrid">
         </div>
@@ -2074,24 +2080,77 @@
      ===================================================================== */
   let speaking = false, speakIdx = 0, speakTimer = null;
   const synth = window.speechSynthesis;
-  function chunksOf(text) {
-    const parts = text.match(/[^.!?…]+[.!?…]+["'”’)]*\s*|[^.!?…]+$/g) || [text];
-    const out = []; let cur = '';
-    for (const p of parts) { if ((cur + p).length > 220 && cur) { out.push(cur); cur = p; } else cur += p; }
-    if (cur.trim()) out.push(cur);
+  /* Sentences with where they sit in the paragraph's text, so the one being
+     spoken can be lit up. Very long ones are cut at a comma or semicolon,
+     because some phones stall on long stretches. */
+  function sentencesOf(text) {
+    const out = [], re = /[^.!?…]+(?:[.!?…]+["'”’)\]]*|$)/g;
+    let mm;
+    while ((mm = re.exec(text))) {
+      if (!mm[0]) { re.lastIndex++; continue; }
+      let a = mm.index; const end = mm.index + mm[0].length;
+      while (end - a > 260) {
+        const piece = text.slice(a, a + 260);
+        let cut = piece.search(/[,;:—–][^,;:—–]*$/);
+        if (cut <= 60) cut = piece.lastIndexOf(' ');      // no comma near: at least break between words
+        const b = cut > 60 ? a + cut + 1 : a + 260;
+        out.push([a, b]); a = b;
+      }
+      if (text.slice(a, end).trim()) out.push([a, end]);
+    }
     return out;
   }
+  // A text offset inside a paragraph, as a point in its text nodes.
+  function pointAt(el, off) {
+    const w = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    let n, seen = 0, last = null;
+    while ((n = w.nextNode())) {
+      last = n;
+      if (seen + n.length >= off) return [n, off - seen];
+      seen += n.length;
+    }
+    return last ? [last, last.length] : [el, 0];
+  }
+  const canMark = !!(window.CSS && CSS.highlights && window.Highlight);
+  function markSentence(el, a, b) {
+    if (!canMark) return null;
+    try {
+      const r = document.createRange();
+      r.setStart(...pointAt(el, a)); r.setEnd(...pointAt(el, b));
+      CSS.highlights.set('speak', new Highlight(r));
+      return r;
+    } catch (_) { return null; }
+  }
+  function unmarkSentence() { if (canMark) try { CSS.highlights.delete('speak'); } catch (_) {} }
+  // Keep the sentence being read in the upper part of the screen.
+  function followSentence(r, el) {
+    const box = r ? r.getBoundingClientRect() : el.getBoundingClientRect();
+    const rb = reader.getBoundingClientRect(), y = box.top - rb.top, H = reader.clientHeight;
+    if (y >= H * 0.12 && box.bottom - rb.top <= H * 0.7) return;
+    const target = Math.max(0, reader.scrollTop + y - H * 0.25);
+    try { reader.scrollTo({ top: target, behavior: 'smooth' }); } catch (_) { reader.scrollTop = target; }
+  }
+  // The voice keeps to your reading speed: about 180 wpm is normal speed for
+  // these voices, and they only go from half to double that cleanly.
+  const voiceRate = () => Math.min(2, Math.max(0.5, settings.wpm / 180));
   function startSpeak() {
-    if (!book || !synth) { flash('This browser cannot read aloud'); return; }
+    if (!book || !synth) { flash('This phone cannot read aloud here'); return; }
+    hideRecap();
     if (scrolling) stop();
     speaking = true;
     $('ttsBtn').classList.add('on');
     playBtn.textContent = '❚❚ Pause';
     sleepAt = performance.now() + SLEEP_MS;
     acquireWake();
-    speakIdx = anchorAt(reader.scrollTop + reader.clientHeight * 0.2).b;
+    const at = anchorAt(reader.scrollTop + reader.clientHeight * 0.2);
+    speakIdx = at.b;
+    let startOff = 0;
     try { synth.cancel(); } catch (_) {}
-    speakBlock();
+    // Start at the sentence nearest the top of what you can see, not the
+    // beginning of a paragraph you are halfway through.
+    const el0 = blocks[speakIdx];
+    if (el0 && at.f > 0.05) startOff = Math.floor(el0.textContent.length * at.f);
+    speakBlock(startOff);
     clearInterval(speakTimer);
     speakTimer = setInterval(() => {
       countReading(1);
@@ -2099,40 +2158,74 @@
       render();
     }, 1000);
   }
-  function speakBlock() {
+  function speakBlock(fromOff) {
     if (!speaking) return;
     while (speakIdx < blocks.length && !blocks[speakIdx].textContent.trim()) speakIdx++;
     if (speakIdx >= blocks.length) { stopSpeak(); return; }
-    const el = blocks[speakIdx];
+    const el = blocks[speakIdx], text = el.textContent;
     for (const x of content.querySelectorAll('.speaking')) x.classList.remove('speaking');
-    el.classList.add('speaking');
-    const target = Math.max(0, el.offsetTop - reader.clientHeight * 0.22);
-    try { reader.scrollTo({ top: target, behavior: 'smooth' }); } catch (_) { reader.scrollTop = target; }
-    const chunks = chunksOf(el.textContent.replace(/\s+/g, ' ').trim());
+    if (!canMark) el.classList.add('speaking');
+    let parts = sentencesOf(text);
+    if (fromOff) {
+      const k = parts.findIndex((s) => s[1] > fromOff);
+      if (k > 0) parts = parts.slice(k);
+    }
     let i = 0;
     const next = () => {
       if (!speaking) return;
-      if (i >= chunks.length) { speakIdx++; speakBlock(); return; }
-      const u = new SpeechSynthesisUtterance(chunks[i++]);
-      u.rate = 1;
-      const v = pickVoice(); if (v) u.voice = v;
+      if (i >= parts.length) { speakIdx++; speakBlock(0); return; }
+      const [a, b] = parts[i++];
+      const words = text.slice(a, b).replace(/\s+/g, ' ').trim();
+      if (!words || !/[\p{L}\p{N}]/u.test(words)) { next(); return; }
+      followSentence(markSentence(el, a, b), el);
+      const u = new SpeechSynthesisUtterance(words);
+      u.rate = voiceRate();
+      const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
       u.onend = next;
       u.onerror = (e) => { if (speaking && e.error !== 'interrupted' && e.error !== 'canceled') next(); };
-      try { synth.speak(u); } catch (_) { stopSpeak(); flash('This browser cannot read aloud'); }
+      try { synth.speak(u); } catch (_) { stopSpeak(); flash('This phone cannot read aloud here'); }
     };
     next();
   }
-  let chosenVoice = null;
-  function pickVoice() {
-    if (chosenVoice) return chosenVoice;
-    const vs = (synth.getVoices && synth.getVoices()) || [];
+  function englishVoices() {
+    const vs = (synth && synth.getVoices && synth.getVoices()) || [];
     const lang = (document.documentElement.lang || 'en').slice(0, 2);
-    // Prefer the better-sounding voices when the phone has them.
-    chosenVoice = vs.find((v) => v.lang && v.lang.startsWith(lang) && /enhanced|premium|natural|neural/i.test(v.name))
-      || vs.find((v) => v.lang && v.lang.startsWith('en') && v.default)
-      || vs.find((v) => v.lang && v.lang.startsWith('en')) || null;
-    return chosenVoice;
+    return vs.filter((v) => v.lang && v.lang.toLowerCase().startsWith(lang));
   }
+  function pickVoice() {
+    const vs = englishVoices();
+    if (settings.voice) { const v = vs.find((x) => x.voiceURI === settings.voice); if (v) return v; }
+    // Prefer the better-sounding voices when the phone has them.
+    return vs.find((v) => /enhanced|premium|natural|neural/i.test(v.name))
+      || vs.find((v) => v.default) || vs[0] || null;
+  }
+  function fillVoices() {
+    const sel = $('voiceSel'); if (!sel) return;
+    const vs = englishVoices().slice().sort((a, b) =>
+      (/enhanced|premium|natural|neural/i.test(b.name) - /enhanced|premium|natural|neural/i.test(a.name)) || a.name.localeCompare(b.name));
+    sel.length = 1;
+    for (const v of vs) {
+      const o = document.createElement('option');
+      o.value = v.voiceURI;
+      o.textContent = v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim() + ' · ' + v.lang.replace('_', '-');
+      sel.appendChild(o);
+    }
+    sel.value = vs.some((v) => v.voiceURI === settings.voice) ? settings.voice : '';
+  }
+  if (synth) {
+    fillVoices();
+    try { synth.addEventListener('voiceschanged', fillVoices); } catch (_) { synth.onvoiceschanged = fillVoices; }
+  }
+  $('voiceSel').addEventListener('change', () => {
+    settings.voice = $('voiceSel').value || ''; saveSettings();
+    if (!synth || speaking) return;
+    try {
+      synth.cancel();
+      const u = new SpeechSynthesisUtterance('This is how I will sound reading your book.');
+      const v = pickVoice(); if (v) { u.voice = v; u.lang = v.lang; }
+      u.rate = voiceRate(); synth.speak(u);
+    } catch (_) {}
+  });
   function stopSpeak() {
     if (!speaking) return;
     speaking = false;
@@ -2140,6 +2233,7 @@
     try { synth.cancel(); } catch (_) {}
     $('ttsBtn').classList.remove('on');
     for (const x of content.querySelectorAll('.speaking')) x.classList.remove('speaking');
+    unmarkSentence();
     playBtn.textContent = '▶ Play';
     releaseWake();
     sleepAt = Infinity;
@@ -2809,7 +2903,7 @@
      Code.gs through its web address with a private key, set once by opening
      the setup link (…#key=…&api=…). With no key, or no internet, it is a
      purely local reader. */
-  const BUILD = '23 Nov · 2';   // shown at the foot of the library; also how the page notices an update
+  const BUILD = '4 Dec · 1';   // shown at the foot of the library; also how the page notices an update
   const IN_GAS = !!(window.google && google.script && google.script.run);
   const API_STORE = 'autoscroll-reader/api';
   const api = (() => {
@@ -3399,7 +3493,7 @@
   $('viewBtn').addEventListener('click', () => { settings.tiles = !settings.tiles; saveSettings(); renderLibrary(); });
   fsBtn.addEventListener('click', toggleFullscreen);
   $('tocClose').addEventListener('click', () => closeSheet(tocSheet));
-  $('themeBtn').addEventListener('click', () => openSheet(themeSheet));
+  $('themeBtn').addEventListener('click', () => { fillVoices(); openSheet(themeSheet); });
   $('themeBtn2').addEventListener('click', () => openSheet(themeSheet));
   $('themeClose').addEventListener('click', () => closeSheet(themeSheet));
   $('removeCancel').addEventListener('click', () => { removing = null; closeSheet(removeSheet); });
