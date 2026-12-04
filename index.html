@@ -507,7 +507,11 @@
   /* Two buttons sit left of play and three right of it. The left two are
      half as wide again (and the row starts one gap in), so both sides take
      exactly equal room and play is centred. */
-  #app #bar .row.controls { display: grid; grid-template-columns: 3fr 3fr 4fr 2fr 2fr 2fr; gap: 8px; padding-left: 8px; }
+  /* Seven equal slots with play taking two in the middle: the first slot is
+     left empty so every icon is the same distance from the next and play
+     sits dead centre. */
+  #app #bar .row.controls { display: grid; grid-template-columns: 2fr 2fr 2fr 4fr 2fr 2fr 2fr; gap: 8px; padding-left: 0; }
+  #app #bar .row.controls > #libBtn { grid-column: 2; min-width: 0; padding: 0; }
   #app #bar .row.controls > button { width: 100%; }
   /* No boxes: just the icons. Each button is still a full-size tap target.
      Play/pause carries its colour in the icon itself (red paused, green
@@ -519,15 +523,16 @@
   #app #bar .row.controls > button.on { color: var(--accent); }
   #app #bar .row.controls > #playBtn { background: transparent; color: #ff5a4f; }
   #app #bar .row.controls > #playBtn.playing { background: transparent; color: #34c759; }
-  #app #bar .row.controls > #playBtn::before { width: 50px; height: 26px; }
+  #app #bar .row.controls > #playBtn::before { width: 34px; height: 34px; }
   /* Appearance (colours and font) is the "Aa" every reading app uses. */
   #app #bar .row.controls > #themeBtn::before {
     content: 'Aa'; width: auto; height: auto; background: none; -webkit-mask: none; mask: none;
-    font: 600 22px/1 var(--serif); color: currentColor;
+    font: 650 19px/1 var(--sans); letter-spacing: -0.3px; color: currentColor; white-space: nowrap;
   }
   #app #bar #libBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M15%204.5%207.5%2012l7.5%207.5'/%3E%3C/svg%3E"); }
-  #app #bar #playBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2046%2024'%3E%3Cpath%20d='M3%203.6v16.8a1.6%201.6%200%200%200%202.45%201.36l13.4-8.4a1.6%201.6%200%200%200%200-2.72L5.45%202.24A1.6%201.6%200%200%200%203%203.6z'/%3E%3Crect%20x='25'%20y='2'%20width='7.5'%20height='20'%20rx='2.2'/%3E%3Crect%20x='36'%20y='2'%20width='7.5'%20height='20'%20rx='2.2'/%3E%3C/svg%3E"); }
-  #app #bar #ttsBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20d='M4%209.2v5.6a1%201%200%200%200%201%201h2.9l4.4%203.7a.9.9%200%200%200%201.5-.7V5.2a.9.9%200%200%200-1.5-.7L7.900%208.200H5a1%201%200%200%200-1%201z'/%3E%3Cpath%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M16.8%209.200a4%204%200%200%201%200%205.600M19.300%206.700a7.500%207.500%200%200%201%200%2010.600'/%3E%3C/svg%3E"); }
+  #app #bar #playBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.2 4.9v14.2a1.3 1.3 0 0 0 2 1.1l11-7.1a1.3 1.3 0 0 0 0-2.2l-11-7.1a1.3 1.3 0 0 0-2 1.1z'/%3E%3C/svg%3E"); }
+  #app #bar #playBtn.playing { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5.6' y='4.2' width='4.4' height='15.6' rx='1.3'/%3E%3Crect x='14' y='4.2' width='4.4' height='15.6' rx='1.3'/%3E%3C/svg%3E"); }
+  #app #bar #ttsBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M4 9.6v4.8h3.4l5 4.1V5.5l-5 4.1zM16 9.2a4 4 0 0 1 0 5.6M18.8 6.4a8 8 0 0 1 0 11.2'/%3E%3C/svg%3E"); }
   #app #bar #tocBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M5%207h14M5%2012h14M5%2017h14'/%3E%3C/svg%3E"); }
   #app #bar #themeBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='8'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M12%204a8%208%200%200%201%200%2016z'/%3E%3C/svg%3E"); }
   #app #bar #fsBtn2 { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M5%209.500V5h4.500M14.500%205H19v4.500M19%2014.500V19h-4.500M9.500%2019H5v-4.500'/%3E%3C/svg%3E"); }
@@ -2078,7 +2083,7 @@
      read is highlighted. Long paragraphs are fed a few sentences at a time,
      because some browsers stall on very long utterances.
      ===================================================================== */
-  let speaking = false, speakIdx = 0, speakTimer = null;
+  let speaking = false, speakIdx = 0, speakTimer = null, speakGen = 0;
   const synth = window.speechSynthesis;
   /* Sentences with where they sit in the paragraph's text, so the one being
      spoken can be lit up. Very long ones are cut at a comma or semicolon,
@@ -2137,7 +2142,7 @@
     if (!book || !synth) { flash('This phone cannot read aloud here'); return; }
     hideRecap();
     if (scrolling) stop();
-    speaking = true;
+    speaking = true; speakGen++;
     $('ttsBtn').classList.add('on');
     playBtn.textContent = '❚❚ Pause';
     sleepAt = performance.now() + SLEEP_MS;
@@ -2173,9 +2178,13 @@
     let i = 0;
     const next = () => {
       if (!speaking) return;
-      if (i >= parts.length) { speakIdx++; speakBlock(0); return; }
+      if (i >= parts.length) { speakIdx++; const g = speakGen; setTimeout(() => { if (g === speakGen) speakBlock(0); }, 280); return; }   // a breath between paragraphs
       const [a, b] = parts[i++];
-      const words = text.slice(a, b).replace(/\s+/g, ' ').trim();
+      const words = text.slice(a, b)
+        .replace(/\[\d+\]|\[[ivx]+\]/gi, '')          // footnote marks like [12]
+        .replace(/\s*[—–]\s*/g, ', ')                   // a dash is a pause, not a word
+        .replace(/[*_#~^|<>]+/g, ' ')
+        .replace(/\s+/g, ' ').trim();
       if (!words || !/[\p{L}\p{N}]/u.test(words)) { next(); return; }
       followSentence(markSentence(el, a, b), el);
       const u = new SpeechSynthesisUtterance(words);
@@ -2192,22 +2201,30 @@
     const lang = (document.documentElement.lang || 'en').slice(0, 2);
     return vs.filter((v) => v.lang && v.lang.toLowerCase().startsWith(lang));
   }
+  /* Voices that live on the phone work on a plane; "network" voices need
+     the internet. The best-sounding offline voice wins unless you chose one. */
+  const GOOD = /enhanced|premium|natural|neural|siri/i;
+  const offlineVoice = (v) => v.localService !== false && !/network/i.test(v.name + v.voiceURI);
+  function voiceScore(v) {
+    return (offlineVoice(v) ? 4 : 0) + (GOOD.test(v.name) ? 2 : 0) + (v.default ? 1 : 0)
+      + (/en[-_](GB|US|IN|AU)/i.test(v.lang) ? 0.5 : 0);
+  }
   function pickVoice() {
     const vs = englishVoices();
-    if (settings.voice) { const v = vs.find((x) => x.voiceURI === settings.voice); if (v) return v; }
-    // Prefer the better-sounding voices when the phone has them.
-    return vs.find((v) => /enhanced|premium|natural|neural/i.test(v.name))
-      || vs.find((v) => v.default) || vs[0] || null;
+    if (settings.voice) {
+      const v = vs.find((x) => x.voiceURI === settings.voice);
+      if (v && (navigator.onLine || offlineVoice(v))) return v;   // your choice, unless it needs internet and there is none
+    }
+    return vs.slice().sort((a, b) => voiceScore(b) - voiceScore(a))[0] || null;
   }
   function fillVoices() {
     const sel = $('voiceSel'); if (!sel) return;
-    const vs = englishVoices().slice().sort((a, b) =>
-      (/enhanced|premium|natural|neural/i.test(b.name) - /enhanced|premium|natural|neural/i.test(a.name)) || a.name.localeCompare(b.name));
+    const vs = englishVoices().slice().sort((a, b) => (voiceScore(b) - voiceScore(a)) || a.name.localeCompare(b.name));
     sel.length = 1;
     for (const v of vs) {
       const o = document.createElement('option');
       o.value = v.voiceURI;
-      o.textContent = v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim() + ' · ' + v.lang.replace('_', '-');
+      o.textContent = v.name.replace(/\s*\(.*?\)\s*/g, ' ').trim() + ' · ' + v.lang.replace('_', '-') + (offlineVoice(v) ? '' : ' · needs internet');
       sel.appendChild(o);
     }
     sel.value = vs.some((v) => v.voiceURI === settings.voice) ? settings.voice : '';
@@ -2903,7 +2920,7 @@
      Code.gs through its web address with a private key, set once by opening
      the setup link (…#key=…&api=…). With no key, or no internet, it is a
      purely local reader. */
-  const BUILD = '4 Dec · 1';   // shown at the foot of the library; also how the page notices an update
+  const BUILD = '4 Dec · 2';   // shown at the foot of the library; also how the page notices an update
   const IN_GAS = !!(window.google && google.script && google.script.run);
   const API_STORE = 'autoscroll-reader/api';
   const api = (() => {
