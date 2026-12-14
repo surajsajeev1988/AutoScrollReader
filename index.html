@@ -501,7 +501,6 @@
     content: ''; width: 24px; height: 24px; background: currentColor;
     -webkit-mask: var(--ic) center / contain no-repeat; mask: var(--ic) center / contain no-repeat;
   }
-  #app #bar #playBtn::before { width: 40px; height: 21px; }
   /* Play/pause sits in the middle, a little wider: red while paused,
      green while the text is moving. */
   #app #bar .row.controls > #playBtn { flex: 1.7 1 0; background: #b3261e; color: #fff; }
@@ -525,19 +524,16 @@
   #app #bar .row.controls > button.on { color: var(--accent); }
   #app #bar .row.controls > #playBtn { background: transparent; color: #ff5a4f; }
   #app #bar .row.controls > #playBtn.playing { background: transparent; color: #34c759; }
-  #app #bar .row.controls > #playBtn::before { width: 34px; height: 34px; }
-  /* Appearance (colours and font) is the "Aa" every reading app uses. */
-  #app #bar .row.controls > #themeBtn::before {
-    content: 'Aa'; width: auto; height: auto; background: none; -webkit-mask: none; mask: none;
-    font: 650 19px/1 var(--sans); letter-spacing: -0.3px; color: currentColor; white-space: nowrap;
-  }
-  #app #bar #libBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M15%204.5%207.5%2012l7.5%207.5'/%3E%3C/svg%3E"); }
-  #app #bar #playBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7.2 4.9v14.2a1.3 1.3 0 0 0 2 1.1l11-7.1a1.3 1.3 0 0 0 0-2.2l-11-7.1a1.3 1.3 0 0 0-2 1.1z'/%3E%3C/svg%3E"); }
-  #app #bar #playBtn.playing { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='5.6' y='4.2' width='4.4' height='15.6' rx='1.3'/%3E%3Crect x='14' y='4.2' width='4.4' height='15.6' rx='1.3'/%3E%3C/svg%3E"); }
-  #app #bar #ttsBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round' d='M4 9.6v4.8h3.4l5 4.1V5.5l-5 4.1zM16 9.2a4 4 0 0 1 0 5.6M18.8 6.4a8 8 0 0 1 0 11.2'/%3E%3C/svg%3E"); }
-  #app #bar #tocBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M5%207h14M5%2012h14M5%2017h14'/%3E%3C/svg%3E"); }
-  #app #bar #themeBtn { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Ccircle%20cx='12'%20cy='12'%20r='8'%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'/%3E%3Cpath%20d='M12%204a8%208%200%200%201%200%2016z'/%3E%3C/svg%3E"); }
-  #app #bar #fsBtn2 { --ic: url("data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='none'%20stroke='black'%20stroke-width='2.4'%20stroke-linecap='round'%20stroke-linejoin='round'%20d='M5%209.500V5h4.500M14.500%205H19v4.500M19%2014.500V19h-4.500M9.500%2019H5v-4.500'/%3E%3C/svg%3E"); }
+  /* Every icon: one size, one line weight, drawn the same way. Play keeps
+     its colour (red paused, green moving). */
+  #app #bar #libBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M15 4.5 7.5 12l7.5 7.5'/%3E%3C/svg%3E"); }
+  #app #bar #tocBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4.5 6.5h15M4.5 12h15M4.5 17.5h15'/%3E%3C/svg%3E"); }
+  #app #bar #playBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M7.5 5.2v13.6a1 1 0 0 0 1.5.9l10.6-6.8a1 1 0 0 0 0-1.7L9 4.3a1 1 0 0 0-1.5.9z'/%3E%3C/svg%3E"); }
+  #app #bar #playBtn.playing { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' x='6' y='4.5' width='4' height='15' rx='1.2'/%3E%3Crect fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' x='14' y='4.5' width='4' height='15' rx='1.2'/%3E%3C/svg%3E"); }
+  #app #bar #bmBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M6.5 4.5h11v15.5L12 15.8 6.5 20z'/%3E%3C/svg%3E"); }
+  #app #bar #themeBtn { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M2.8 19 7.6 5.5h.8L13.2 19M4.6 14.2h6.8'/%3E%3Ccircle fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' cx='17.6' cy='15.6' r='3.2'/%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M20.8 11.6V19'/%3E%3C/svg%3E"); }
+  #app #bar #fsBtn2 { --ic: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='black' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round' d='M4.5 9V4.5H9M15 4.5h4.5V9M19.5 15v4.5H15M9 19.5H4.5V15'/%3E%3C/svg%3E"); }
+  #app #bar .row.controls > button.back-btn { padding: 0; font-size: 0; }
   #status {
     font-family: var(--sans); font-size: 12px; color: var(--muted);
     text-align: center; min-height: 15px; font-variant-numeric: tabular-nums;
@@ -894,7 +890,9 @@
           <button class="btn back-btn" id="libBtn" aria-label="Back to library" title="Back to library">‹</button>
           <button class="btn" id="tocBtn" aria-label="Contents" title="Contents">≡</button>
           <button class="btn primary" id="playBtn" title="Play or pause">▶ Play</button>
-          <button class="btn fs-icon" id="ttsBtn" aria-label="Read aloud" title="Read aloud">🔊</button>
+          <button class="btn" id="bmBtn" aria-label="Bookmark this spot" title="Bookmark this spot">🔖</button>
+          <!-- Read aloud is switched off; its button stays, unseen, for the code that refers to it. -->
+          <button class="btn" id="ttsBtn" hidden style="display:none" aria-label="Read aloud">🔊</button>
           <button class="btn" id="themeBtn" aria-label="Appearance: colours and font" title="Appearance">◐</button>
           <button class="btn fs-icon" id="fsBtn2" aria-label="Full screen" title="Full screen">⛶</button>
           <button class="btn" id="backBtn" style="display:none" aria-label="Back three lines" title="Back three lines">↑</button>
@@ -2902,7 +2900,7 @@
      Code.gs through its web address with a private key, set once by opening
      the setup link (…#key=…&api=…). With no key, or no internet, it is a
      purely local reader. */
-  const BUILD = '14 Dec · 1';   // shown at the foot of the library; also how the page notices an update
+  const BUILD = '15 Dec · 1';   // shown at the foot of the library; also how the page notices an update
   const IN_GAS = !!(window.google && google.script && google.script.run);
   const API_STORE = 'autoscroll-reader/api';
   const api = (() => {
@@ -2966,6 +2964,11 @@
     let changed = false;
     for (const id in (map || {})) {
       const r = map[id], l = progMap[id];
+      if (id.startsWith('bm:') && r && l) {
+        const m = mergeBm(l, r);
+        if (!sameBm(m, l)) { progMap[id] = m; changed = true; }
+        continue;
+      }
       if (r && (r.t || 0) > ((l && l.t) || 0)) { progMap[id] = r; changed = true; }
     }
     if (changed) { try { localStorage.setItem(PROGRESS, JSON.stringify(progMap)); } catch (_) {} }
@@ -3382,10 +3385,58 @@
      file, stamped with the time, so the newest list wins on every device ---- */
   const bmKey = () => 'bm:' + book.id;
   const bmList = () => (book && progMap[bmKey()] && progMap[bmKey()].list) || [];
-  function saveBookmarks(list) {
-    const rec = { t: Date.now(), list };
-    writeProg(bmKey(), rec); queueSync(bmKey(), rec); flushSync();
+  /* Bookmarks from every device are joined together, never overwritten:
+     each one is known by when it was made, and a deleted one leaves its
+     time behind in "x" so it stays deleted everywhere. */
+  const bmId = (bm) => String(bm.c || (bm.b + ':' + bm.f));
+  function mergeBm(a, b) {
+    const x = Array.from(new Set([].concat((a && a.x) || [], (b && b.x) || []))).slice(-300);
+    const dead = new Set(x), seen = new Set(), list = [];
+    for (const r of [a, b]) for (const bm of (r && r.list) || []) {
+      const k = bmId(bm);
+      if (dead.has(k) || seen.has(k)) continue;
+      seen.add(k); list.push(bm);
+    }
+    return { t: Math.max((a && a.t) || 0, (b && b.t) || 0), list, x };
+  }
+  const sameBm = (a, b) => JSON.stringify(((a && a.list) || []).map(bmId).sort()) + JSON.stringify(((a && a.x) || []).slice().sort())
+    === JSON.stringify(((b && b.list) || []).map(bmId).sort()) + JSON.stringify(((b && b.x) || []).slice().sort());
+  // Send this book's bookmarks to Drive straight away: fetch what the other
+  // devices have, join the two, save the joined list.
+  let bmBusy = null;
+  function pushBm(id) {
+    if (!gas) { queueSync(id, progMap[id]); return; }
+    if (bmBusy) { bmBusy.again = true; return; }
+    const job = bmBusy = { again: false };
+    gasCall('getProgress').then((m) => {
+      const merged = mergeBm(progMap[id], m && m[id]); merged.t = Date.now();
+      writeProg(id, merged);
+      if (book && bmKey() === id) renderBookmarks();
+      return gasCall('saveProgress', { [id]: merged });
+    }).catch(() => { queueSync(id, progMap[id]); })
+      .finally(() => { bmBusy = null; if (job.again) pushBm(id); });
+  }
+  // Pick up bookmarks made on another device, for the open book only.
+  function pullBm() {
+    if (!gas || !book || document.hidden || bmBusy) return;
+    const id = bmKey();
+    gasCall('getProgress').then((m) => {
+      const r = m && m[id];
+      if (!r || !book || bmKey() !== id) return;
+      const merged = mergeBm(progMap[id], r);
+      if (!sameBm(merged, progMap[id])) { writeProg(id, merged); renderBookmarks(); }
+      if (!sameBm(merged, r)) pushBm(id);      // this device has some Drive lacks
+    }).catch(() => {});
+  }
+  setInterval(pullBm, 20000);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) pullBm(); });
+  function saveBookmarks(list, removed) {
+    const old = progMap[bmKey()] || {};
+    const x = ((old.x) || []).concat(removed || []);
+    const rec = { t: Date.now(), list, x };
+    writeProg(bmKey(), rec);
     renderBookmarks();
+    pushBm(bmKey());
   }
   function renderBookmarks() {
     const box = $('bmList'); box.textContent = '';
@@ -3408,7 +3459,7 @@
       go.addEventListener('click', () => { closeSheet(tocSheet); reflowTo({ b: bm.b, f: bm.f }); });
       const del = document.createElement('button'); del.type = 'button'; del.className = 'bm-del'; del.textContent = '×';
       del.setAttribute('aria-label', 'Delete bookmark');
-      del.addEventListener('click', () => saveBookmarks(bmList().filter((x) => x !== bm)));
+      del.addEventListener('click', () => saveBookmarks(bmList().filter((x) => x !== bm), [bmId(bm)]));
       row.append(go, del);
       box.appendChild(row);
     });
@@ -3420,9 +3471,10 @@
     const el = blocks[a.b];
     const snip = el ? el.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
     const end = endScroll();
-    const list = bmList().filter((x) => x.b !== a.b);
+    const all = bmList(), list = all.filter((x) => x.b !== a.b);
+    const replaced = all.filter((x) => x.b === a.b).map(bmId);
     list.push({ b: a.b, f: a.f, s: snip, p: end > 0 ? Math.min(1, reader.scrollTop / end) : 0, c: Date.now(), d: deviceLabel() });
-    saveBookmarks(list);
+    saveBookmarks(list, replaced);
     flash('Bookmarked · ' + deviceLabel());
   }
 
@@ -3453,7 +3505,7 @@
     app.classList.remove('immersive', 'nobar');
     if (sheet === tocSheet) {
       renderBookmarks();
-      if (gas && book) gasCall('getProgress').then((m) => { if (mergeRemote(m)) renderBookmarks(); }).catch(() => {});
+      pullBm();
       const cur = currentChapter();
       Array.from(tocList.children).forEach((el, i) =>
         el.setAttribute('aria-current', i === cur ? 'true' : 'false'));
@@ -3549,6 +3601,7 @@
     renderLibrary();
   });
   $('bmAdd').addEventListener('click', addBookmark);
+  $('bmBtn').addEventListener('click', () => { addBookmark(); showChrome(); });
   $('archiveBtn').addEventListener('click', () => {
     const t = removing; removing = null; closeSheet(removeSheet);
     if (!t) return;
