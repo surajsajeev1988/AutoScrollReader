@@ -242,6 +242,8 @@
   .bm-head .btn { text-transform: none; letter-spacing: 0; }
   .bm-item { display: flex; align-items: center; gap: 8px; padding: 0 10px 0 0; }
   #app .bm-item .toc-item { flex: 1; min-width: 0; }
+  .bm-item .bm-text { display: flex; flex-direction: column; gap: 3px; min-width: 0; text-align: left; }
+  .bm-item .bm-meta { font: 12px var(--sans); color: var(--muted); }
   .bm-item .snip { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
   #app .bm-del { background: none; border: none; color: var(--muted); font-size: 18px; padding: 8px; cursor: pointer; }
   .bm-empty { padding: 4px 18px 10px; font-family: var(--sans); font-size: 13px; color: var(--muted); }
@@ -2900,7 +2902,7 @@
      Code.gs through its web address with a private key, set once by opening
      the setup link (…#key=…&api=…). With no key, or no internet, it is a
      purely local reader. */
-  const BUILD = '4 Dec · 3';   // shown at the foot of the library; also how the page notices an update
+  const BUILD = '14 Dec · 1';   // shown at the foot of the library; also how the page notices an update
   const IN_GAS = !!(window.google && google.script && google.script.run);
   const API_STORE = 'autoscroll-reader/api';
   const api = (() => {
@@ -3353,6 +3355,29 @@
       '<div class="stats-note">Time counts while the page is scrolling or being read aloud, on every device signed in to this reader. Stats started on 13 Nov 2026.</div>';
   }
 
+  /* Which phone or computer made a bookmark, in plain words. */
+  function deviceLabel() {
+    const ua = navigator.userAgent || '';
+    const touchMac = /Macintosh/.test(ua) && navigator.maxTouchPoints > 1;
+    if (/iPad/.test(ua) || touchMac) return 'iPad';
+    if (/iPhone/.test(ua)) return 'iPhone';
+    if (/Android/.test(ua)) return /Mobile/.test(ua) ? 'Android phone' : 'Android tablet';
+    if (/Macintosh/.test(ua)) return 'Mac';
+    if (/Windows/.test(ua)) return 'Windows PC';
+    if (/CrOS/.test(ua)) return 'Chromebook';
+    return 'Computer';
+  }
+  // "Today 23:19", "Yesterday 08:05", "14 Dec 23:19", "14 Dec 2025 23:19"
+  function whenLabel(ms) {
+    const d = new Date(ms), now = new Date();
+    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    const day = (x) => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+    const diff = Math.round((day(now) - day(d)) / 864e5);
+    if (diff === 0) return 'Today ' + hm;
+    if (diff === 1) return 'Yesterday ' + hm;
+    return d.getDate() + ' ' + MONTHS[d.getMonth()] + (d.getFullYear() !== now.getFullYear() ? ' ' + d.getFullYear() : '') + ' ' + hm;
+  }
+
   /* ---- bookmarks: kept per book under "bm:<book>" in the shared progress
      file, stamped with the time, so the newest list wins on every device ---- */
   const bmKey = () => 'bm:' + book.id;
@@ -3375,7 +3400,11 @@
       const go = document.createElement('button'); go.type = 'button'; go.className = 'toc-item';
       const n = document.createElement('span'); n.className = 'n'; n.textContent = Math.round((bm.p || 0) * 100) + '%';
       const t = document.createElement('span'); t.className = 'snip'; t.textContent = bm.s || 'Bookmark';
-      go.append(n, t);
+      const meta = document.createElement('span'); meta.className = 'bm-meta';
+      meta.textContent = [bm.c ? whenLabel(bm.c) : '', bm.d || ''].filter(Boolean).join(' · ');
+      const col = document.createElement('span'); col.className = 'bm-text';
+      col.append(t); if (meta.textContent) col.append(meta);
+      go.append(n, col);
       go.addEventListener('click', () => { closeSheet(tocSheet); reflowTo({ b: bm.b, f: bm.f }); });
       const del = document.createElement('button'); del.type = 'button'; del.className = 'bm-del'; del.textContent = '×';
       del.setAttribute('aria-label', 'Delete bookmark');
@@ -3392,9 +3421,9 @@
     const snip = el ? el.textContent.replace(/\s+/g, ' ').trim().slice(0, 140) : '';
     const end = endScroll();
     const list = bmList().filter((x) => x.b !== a.b);
-    list.push({ b: a.b, f: a.f, s: snip, p: end > 0 ? Math.min(1, reader.scrollTop / end) : 0, c: Date.now() });
+    list.push({ b: a.b, f: a.f, s: snip, p: end > 0 ? Math.min(1, reader.scrollTop / end) : 0, c: Date.now(), d: deviceLabel() });
     saveBookmarks(list);
-    flash('Bookmarked');
+    flash('Bookmarked · ' + deviceLabel());
   }
 
   /* ---- contents sheet ---- */
